@@ -1,14 +1,11 @@
 use std::fs;
-use std::cmp;
 use std::path::PathBuf;
-use tauri::ipc::Response;
 use tauri::Result;
 use aes_gcm::{
-    aead::{Aead, AeadCore, KeyInit, OsRng},
+    aead::{Aead, KeyInit},
     Aes256Gcm, Nonce, Key // Or `Aes128Gcm`
 };
 use serde_json::Value;
-use chrono::prelude::*;
 
 #[tauri::command]
 pub fn read_file(file_path: String) -> Result<String> {
@@ -37,6 +34,7 @@ pub fn get_data_file_path(path: String) -> Result<String> {
     Ok(file_path.to_string_lossy().to_string())
 }
 
+// TODO: move this somewhere eventually
 #[tauri::command]
 pub fn encrypt_file() {
 
@@ -108,11 +106,11 @@ pub fn decrypt_file() {
 pub fn save_thought(content: String)  {
     
     let thought_directory = PathBuf::from(get_data_file_path("thoughts".to_string()).unwrap());
-    if(!thought_directory.exists()) {
+    if !thought_directory.exists() {
         fs::create_dir(thought_directory.clone()).unwrap();
     } 
     let num_files: isize = get_num_files(thought_directory.clone().to_string_lossy().to_string()).unwrap().try_into().unwrap();
-    let mut file_path = thought_directory.join(format!("{}.json", num_files));
+    let file_path = thought_directory.join(format!("{}.json", num_files));
 
     
     fs::write(file_path.clone(), "[]").unwrap();

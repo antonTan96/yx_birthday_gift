@@ -1,9 +1,6 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use std::path::Path;
-use std::fs::File;
-use serde_json::Value;
-use std::io::Write;
 use dirs;
 use std::env;
 fn main() {
