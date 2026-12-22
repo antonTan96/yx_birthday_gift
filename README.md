@@ -7,6 +7,11 @@ Send a letter to someone you care about today.
 
 # Quick Start
 
+After cloning the repository download the dependencies:
+```bash
+npm install
+```
+
 To start development run the following:
 ```bash
 npm run tauri dev
