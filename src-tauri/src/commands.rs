@@ -27,6 +27,25 @@ pub fn get_num_files(dir: String) -> Result<usize> {
 }
 
 #[tauri::command]
+pub fn get_max_filenum(dir: String) -> Result<usize> {
+    let path = PathBuf::from(dir);
+    println!("dir path: {}", path.display());
+
+    let entries = fs::read_dir(path).map_err(|e| tauri::Error::from(e))?;
+    let mut curMax = 1;
+    for entry in entries {
+        if let Ok(entry) = entry {
+            // Here, `entry` is a `DirEntry`.
+            let rawText = entry.file_name().into_string().unwrap();
+            //remove .json
+            let textNum = &rawText[0..rawText.len()-5];
+            curMax = curMax.max(textNum.parse().unwrap());
+        }   
+    }
+    Ok(curMax)
+}
+
+#[tauri::command]
 pub fn get_data_file_path(path: String) -> Result<String> {
     let data_directory = std::env::var("DATA_DIR").unwrap();
     let data_directory = PathBuf::from(data_directory);
@@ -109,15 +128,15 @@ pub fn save_thought(content: String)  {
     if !thought_directory.exists() {
         fs::create_dir(thought_directory.clone()).unwrap();
     } 
-    let num_files: isize = get_num_files(thought_directory.clone().to_string_lossy().to_string()).unwrap().try_into().unwrap();
-    let file_path = thought_directory.join(format!("{}.json", num_files));
+    let file_num: isize = get_max_filenum(thought_directory.clone().to_string_lossy().to_string()).unwrap().try_into().unwrap();
+    let file_path = thought_directory.join(format!("{}.json", file_num + 1));
 
     
     fs::write(file_path.clone(), "[]").unwrap();
     let dt = chrono::Local::now();
     
     let content : Value = serde_json::json!({
-        "id": num_files + 1,
+        "id": file_num + 1,
         "content": content,
         "time": dt.format("%Y-%m-%d %H:%M:%S").to_string()
     });
@@ -131,16 +150,8 @@ pub fn save_thought(content: String)  {
 pub fn get_thoughts(start:usize, end:usize) -> Result<Vec<Value>> {
     let thought_directory = PathBuf::from(get_data_file_path("thoughts".to_string()).unwrap());
     let mut thoughts: Vec<Value> = Vec::new();
+    let mut entries = fs::read_dir(thought_directory).map_err(|e| tauri::Error::from(e))?;
+    thoughts  = entries.skip(start).take(end).map(|element| serde_json::from_str(&fs::read_to_string(element.unwrap().path()).unwrap()).unwrap()).collect();
     
-    for number in start..end {
-        let file_name = format!("{}.json", number);
-        let path = thought_directory.join(file_name);
-        let content = match fs::read_to_string(path){
-            Ok(content) => content,
-            Err(_) => break
-        };
-        let thought: Value = serde_json::from_str(&content).unwrap();
-        thoughts.push(thought);
-    }
     Ok(thoughts)
 }

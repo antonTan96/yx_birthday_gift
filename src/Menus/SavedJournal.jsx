@@ -12,20 +12,21 @@ function SavedThoughts() {
   const [cachedPages, setCachedPages] = useState([]);
   console.log(thoughts);
   useEffect(() => {
-    if(cachedPages.includes(page)) return;
-    invoke("get_thoughts",{start:page*10, end:(page+1)*10}).then((response) => {
-      setThoughts((prev)=>[...prev, ...response]);
+    if (cachedPages.includes(page)) return;
+    invoke("get_thoughts", { start: page * 10, end: 10 }).then((response) => {
+      setThoughts((prev) => [...prev, ...response]);
     })
-    setCachedPages((prev)=>[...prev, page]);
+    setCachedPages((prev) => [...prev, page]);
   }, [page]);
 
-  useEffect(()=>{
-    invoke("get_data_file_path", {path:"./thoughts"}).then((response) => {
-      invoke("get_num_files", {dir: response}).then((response) => {
+  useEffect(() => {
+    invoke("get_data_file_path", { path: "./thoughts" }).then((response) => {
+      invoke("get_num_files", { dir: response }).then((response) => {
         setTotal(response);
 
-      })})
-  },[])
+      })
+    })
+  }, [])
 
   return (
     <div>
@@ -36,21 +37,21 @@ function SavedThoughts() {
         startIcon={<ArrowBackRounded />}>
       </Button>
       <TableContainer component={Paper}>
-      <Table sx={{ tableLayout: "fixed", backgroundColor: "rgba(255,255,255,0.1)" }}>
-      
-            <TableRow>
-              <TablePagination
-                rowsPerPageOptions={[]}
-                count={total}
-                rowsPerPage={10}
-                page={page}
-                onPageChange={(event, number) => {setPage(number)}}
-              />
-            </TableRow>
-          
-      </Table>
         <Table sx={{ tableLayout: "fixed", backgroundColor: "rgba(255,255,255,0.1)" }}>
-        
+
+          <TableRow>
+            <TablePagination
+              rowsPerPageOptions={[]}
+              count={total}
+              rowsPerPage={10}
+              page={page}
+              onPageChange={(event, number) => { setPage(number) }}
+            />
+          </TableRow>
+
+        </Table>
+        <Table sx={{ tableLayout: "fixed", backgroundColor: "rgba(255,255,255,0.1)" }}>
+
           <TableHead>
             <TableRow>
               <TableCell sx={{ width: "20%" }}>Time</TableCell>
@@ -60,7 +61,7 @@ function SavedThoughts() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {thoughts.slice(page*10,(page+1) * 10).map((thought) => (
+            {thoughts.slice(page * 10, (page + 1) * 10).map((thought) => (
               <TableRow key={thought.time}>
                 <TableCell>{thought.time}</TableCell>
                 <TableCell
@@ -82,11 +83,11 @@ function SavedThoughts() {
                 count={total}
                 rowsPerPage={10}
                 page={page}
-                onPageChange={(event, number) => {setPage(number)}}
+                onPageChange={(event, number) => { setPage(number) }}
               />
             </TableRow>
           </TableBody>
-          
+
         </Table>
       </TableContainer>
     </div>

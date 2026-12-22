@@ -13,6 +13,7 @@ pub fn run() {
             greet,
             commands::read_file,
             commands::get_num_files,
+            commands::get_max_filenum,
             commands::encrypt_file,
             commands::decrypt_file,
             commands::get_data_file_path,
