@@ -10,11 +10,18 @@ function SavedThoughts() {
   const [page, setPage] = useState(0);
   const [thoughts, setThoughts] = useState([]);
   const [cachedPages, setCachedPages] = useState([]);
-  console.log(thoughts);
+  console.log(thoughts)
   useEffect(() => {
     if (cachedPages.includes(page)) return;
-    invoke("get_thoughts", { start: page * 10, end: 10 }).then((response) => {
-      setThoughts((prev) => [...prev, ...response]);
+    invoke("get_thoughts", { start: page * 10, end: (page + 2) * 10 }).then((response) => {
+
+      setThoughts((prev) => {
+        let incomingIds = new Set(response.map((ele) => ele.id))
+        let newArr = [...prev]
+        newArr = newArr.filter((ele) => !incomingIds.has(ele.id)).concat(response)
+        newArr.sort((a, b) => a.id - b.id)
+        return newArr
+      });
     })
     setCachedPages((prev) => [...prev, page]);
   }, [page]);
@@ -55,13 +62,14 @@ function SavedThoughts() {
           <TableHead>
             <TableRow>
               <TableCell sx={{ width: "20%" }}>Time</TableCell>
-              <TableCell sx={{ width: "80%", wordWrap: "break-word", whiteSpace: "normal" }}>
+              <TableCell sx={{ width: "68%", wordWrap: "break-word", whiteSpace: "normal" }}>
                 Thought
               </TableCell>
+              <TableCell sx={{ width: "12%", paddingLeft: "30px" }}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {thoughts.slice(page * 10, (page + 1) * 10).map((thought) => (
+            {thoughts.slice(page * 10, (page + 1) * 10).map((thought, idx) => (
               <TableRow key={thought.time}>
                 <TableCell>{thought.time}</TableCell>
                 <TableCell
@@ -74,6 +82,18 @@ function SavedThoughts() {
                   {thought.content.split("\n").map((line, index) => (
                     <div key={index}>{line}</div>
                   ))}
+                </TableCell>
+                <TableCell sx={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <Button onClick={(e) => {
+                    thought.content = "AAAAAA"
+                    setThoughts([...thoughts])
+                  }}>Edit</Button>
+                  <Button onClick={() => {
+                    invoke("delete_thought", { id: thought.id })
+                    setThoughts(thoughts.filter((element) => element.id !== thought.id))
+                    setTotal(total - 1)
+
+                  }}>Delete</Button>
                 </TableCell>
               </TableRow>
             ))}

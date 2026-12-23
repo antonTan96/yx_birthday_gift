@@ -1,11 +1,17 @@
 use std::fs;
 use std::path::PathBuf;
 use tauri::Result;
+use tauri::Error;
 use aes_gcm::{
     aead::{Aead, KeyInit},
     Aes256Gcm, Nonce, Key // Or `Aes128Gcm`
 };
 use serde_json::Value;
+
+use std::sync::Mutex;
+
+static THOUGHTS: Mutex<Vec<Value>> = Mutex::new(Vec::new());
+static REFRESH_FLAG: Mutex<bool> = Mutex::new(true);
 
 #[tauri::command]
 pub fn read_file(file_path: String) -> Result<String> {
@@ -142,16 +148,40 @@ pub fn save_thought(content: String)  {
     });
     
     fs::write(file_path, serde_json::to_string_pretty(&content).unwrap()).unwrap();
-
+    let mut refresh = REFRESH_FLAG.lock().unwrap();
+    *refresh = true;
     
 }
 
 #[tauri::command]
 pub fn get_thoughts(start:usize, end:usize) -> Result<Vec<Value>> {
-    let thought_directory = PathBuf::from(get_data_file_path("thoughts".to_string()).unwrap());
-    let mut thoughts: Vec<Value> = Vec::new();
-    let mut entries = fs::read_dir(thought_directory).map_err(|e| tauri::Error::from(e))?;
-    thoughts  = entries.skip(start).take(end).map(|element| serde_json::from_str(&fs::read_to_string(element.unwrap().path()).unwrap()).unwrap()).collect();
+    let mut refresh = REFRESH_FLAG.lock().unwrap();
+    let mut thoughts = THOUGHTS.lock().unwrap();
+    if *refresh {
+        println!("reading file system");
+        let thought_directory = PathBuf::from(get_data_file_path("thoughts".to_string()).unwrap());
+        let mut entries = fs::read_dir(thought_directory).map_err(|e| tauri::Error::from(e))?;
+        *thoughts = entries.map(|element| serde_json::from_str(&fs::read_to_string(element.unwrap().path()).unwrap()).unwrap()).collect();        
+        *refresh = false;
+        thoughts.sort_by(|a,b| a["id"].as_u64().cmp(&b["id"].as_u64()));
+    }
     
-    Ok(thoughts)
+    Ok(thoughts[start..end.min(thoughts.len())].to_vec())
+}
+
+#[tauri::command]
+pub fn delete_thought(id:usize) -> Result<()> {
+    let thought_directory = PathBuf::from(get_data_file_path("thoughts".to_string()).unwrap());
+    if !thought_directory.exists() {
+        return Err(Error::AssetNotFound("Directory does not exist".to_string()));
+    } 
+    let mut file = thought_directory.clone();
+    file.push(format!("{}.json",id-1));
+    if !file.exists() {
+        return Err(Error::AssetNotFound("File does not exist".to_string()));
+    } 
+    let mut refresh = REFRESH_FLAG.lock().unwrap();
+    *refresh = true;
+    println!("{:?} deleted", file.file_name());
+    Ok(())
 }
