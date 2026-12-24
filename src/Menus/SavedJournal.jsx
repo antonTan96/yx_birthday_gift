@@ -1,6 +1,6 @@
-import React, { cache, useEffect, useState } from "react";
-import { ArrowBackRounded } from "@mui/icons-material";
-import { Button, Paper, Table, TableCell, TableContainer, TableHead, TableRow, TableBody, TableFooter, TablePagination } from "@mui/material";
+import React, { useEffect, useState } from "react";
+import { ArrowBackRounded, Message } from "@mui/icons-material";
+import { Button, Box, Modal, Paper, Table, TableCell, TableContainer, TableHead, TableRow, TableBody, TableFooter, TablePagination, Typography } from "@mui/material";
 import { invoke } from "@tauri-apps/api/core";
 
 
@@ -10,7 +10,8 @@ function SavedThoughts() {
   const [page, setPage] = useState(0);
   const [thoughts, setThoughts] = useState([]);
   const [cachedPages, setCachedPages] = useState([]);
-  console.log(thoughts)
+  const [isOpenDelete, setIsOpenDelete] = useState(false);
+  const [deleteFunction, setDeleteFunction] = useState(null);
   useEffect(() => {
     if (cachedPages.includes(page)) return;
     invoke("get_thoughts", { start: page * 10, end: (page + 2) * 10 }).then((response) => {
@@ -88,11 +89,16 @@ function SavedThoughts() {
                     thought.content = "AAAAAA"
                     setThoughts([...thoughts])
                   }}>Edit</Button>
-                  <Button onClick={() => {
-                    invoke("delete_thought", { id: thought.id })
-                    setThoughts(thoughts.filter((element) => element.id !== thought.id))
-                    setTotal(total - 1)
 
+                  <Button onClick={() => {
+                    setDeleteFunction(() =>
+                      () => {
+                        invoke("delete_thought", { id: thought.id })
+                        setThoughts(thoughts.filter((element) => element.id !== thought.id))
+                        setTotal(total - 1)
+                      }
+                    )
+                    setIsOpenDelete(true)
                   }}>Delete</Button>
                 </TableCell>
               </TableRow>
@@ -110,8 +116,70 @@ function SavedThoughts() {
 
         </Table>
       </TableContainer>
+      <MessageModal open={isOpenDelete} setOpen={setIsOpenDelete} deleteFunction={deleteFunction} />
+
     </div>
   );
+}
+
+function MessageModal(props) {
+  return (
+    <Modal
+      open={props.open}
+      onClose={() => {
+        props.setOpen(false)
+      }}
+    >
+      <Box style={{
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
+        position: "absolute",
+        textAlign: "center",
+        width: "60vw",
+        backgroundColor: "#F9D87D",
+        border: "2px solid #000000",
+        borderRadius: "10px",
+        padding: "20px",
+      }}>
+        <Typography variant="h3" >
+          <u>THIS ACTION IS IRREVERSIBLE</u>
+        </Typography>
+
+        <Typography variant="body"
+          style={{
+            fontSize: "20px",
+          }}>
+
+          Do you still want to continue?
+        </Typography>
+        <div>
+          <Button variant="contained" onClick={() => {
+            props.deleteFunction()
+            props.setOpen(false)
+          }}
+            style={{
+              border: "2px solid #000000",
+              borderRadius: "10px",
+              background: "#DE52EA",
+              fontSize: "clamp(6px, calc(1vw + 0.75rem), 32px)",
+              marginTop: "20px"
+            }}> Yes </Button>
+          <Button variant="contained" onClick={() => props.setOpen(false)}
+            style={{
+              border: "2px solid #000000",
+              borderRadius: "10px",
+              background: "#DE52EA",
+              fontSize: "clamp(6px, calc(1vw + 0.75rem), 32px)",
+              marginTop: "20px"
+            }}> No </Button>
+        </div>
+
+      </Box>
+    </Modal>
+  );
+
+
 }
 
 export default SavedThoughts;
