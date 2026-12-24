@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { ArrowBackRounded, Message } from "@mui/icons-material";
 import { Button, Box, Modal, Paper, Table, TableCell, TableContainer, TableHead, TableRow, TableBody, TableFooter, TablePagination, Typography } from "@mui/material";
 import { invoke } from "@tauri-apps/api/core";
@@ -10,10 +10,16 @@ function SavedThoughts() {
   const [page, setPage] = useState(0);
   const [thoughts, setThoughts] = useState([]);
   const [cachedPages, setCachedPages] = useState([]);
+
+  // Delete Modal State
   const [isOpenDelete, setIsOpenDelete] = useState(false);
   const [deleteFunction, setDeleteFunction] = useState(null);
+
+  // Edit Modal State
   const [isOpenEdit, setIsOpenEdit] = useState(false);
   const [editFunction, setEditFunction] = useState(null);
+  const [editContent, setEditContent] = useState("")
+
   useEffect(() => {
     if (cachedPages.includes(page)) return;
     invoke("get_thoughts", { start: page * 10, end: (page + 2) * 10 }).then((response) => {
@@ -89,6 +95,7 @@ function SavedThoughts() {
                 <TableCell sx={{ flexDirection: "row", justifyContent: "space-between" }}>
                   <Button onClick={() => {
                     setIsOpenEdit(true)
+                    setEditContent(thought.content)
                     setEditFunction(() => (editedContent) => {
                       thought.content = editedContent
                       console.log(editedContent)
@@ -123,7 +130,7 @@ function SavedThoughts() {
         </Table>
       </TableContainer>
       <MessageModal open={isOpenDelete} setOpen={setIsOpenDelete} deleteFunction={deleteFunction} />
-      <EditMessageModal open={isOpenEdit} setOpen={setIsOpenEdit} editFunction={editFunction} />
+      <EditMessageModal open={isOpenEdit} setOpen={setIsOpenEdit} editFunction={editFunction} content={editContent} />
     </div>
   );
 }
@@ -187,7 +194,16 @@ function MessageModal(props) {
 }
 
 function EditMessageModal(props) {
-  const textRef = useRef(null);
+  const setTextareaRef = useCallback(
+    (node) => {
+      if (node && props.open) {
+        node.value = props.content ?? "";
+        node.focus();
+      }
+      console.log(node);
+    },
+    [props.open, props.content]
+  );
   return (
     <Modal
       open={props.open}
@@ -202,17 +218,18 @@ function EditMessageModal(props) {
         position: "absolute",
         textAlign: "center",
         width: "60vw",
+        height: "60vh",
         backgroundColor: "#F9D87D",
         border: "2px solid #000000",
         borderRadius: "10px",
         padding: "20px",
       }}>
-        <textarea ref={textRef}
+        <textarea ref={setTextareaRef}
           cols="120"
-          style={{ width: "100%", height: "100%", background: "transparent", resize: "none", boxShadow: "none", outline: "none" }}
+          style={{ width: "100%", height: "80%", background: "transparent", resize: "none", boxShadow: "none", outline: "none" }}
         />
         <Button variant="contained" onClick={() => {
-          let newContent = textRef.current.value.trim()
+          let newContent = setTextareaRef.current.value.trim()
           if (newContent != "") {
             props.editFunction(newContent)
           }
