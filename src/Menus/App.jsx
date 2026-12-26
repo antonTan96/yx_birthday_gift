@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import kitty from "./../assets/cat 1.png"
 import drugs from "./../assets/drugs.png"
 import gift from "./../assets/Gift box.svg"
+import grub from "./../assets/grub.png"
 import { Button, Typography } from "@mui/material";
 import { useState, useEffect } from "react";
 import { Modal, Box } from "@mui/material";
@@ -38,6 +39,16 @@ function App() {
         transform: "translate(-50%, -50%)"
       }} alt="pills" />
 
+      <img src={grub} style={{
+        position: "fixed",
+        bottom: "10%",
+        right: "12%",
+        textAlign: "center",
+        height: "20%",
+        width: "10%",
+        transform: "rotate(10deg)"
+      }} alt="pills" />
+
       <button style={{
         position: "fixed",
         bottom: "0",
@@ -46,8 +57,8 @@ function App() {
         border: "none",
         cursor: "pointer",
       }}
-        
-        onClick={() => { setOpen(true) }}> 
+
+        onClick={() => { setOpen(true) }}>
         <img src={gift}
           style={{
             height: "clamp(10px, calc(5vw + 1rem), 100px)",
@@ -59,8 +70,9 @@ function App() {
             e.currentTarget.style.boxShadow = "0 0 30px 15px rgba(255, 255, 0, 0.8)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.boxShadow = "none";}}
-          ></img></button>
+            e.currentTarget.style.boxShadow = "none";
+          }}
+        ></img></button>
       <div style={{
         position: "fixed",
         textAlign: "center",
@@ -82,7 +94,7 @@ function App() {
             fontSize: "clamp(6px, calc(1vw + 0.75rem), 32px)",
           }}> Start yapping </Button>
       </div>
-      <MessageModal open = {open} setOpen={setOpen} navigate={navigate} /> 
+      <MessageModal open={open} setOpen={setOpen} navigate={navigate} />
 
     </>
   );
@@ -91,44 +103,45 @@ function App() {
 function MessageModal(props) {
   return (
     <Modal
-  open={props.open}
-  onClose={() => props.setOpen(false)}
->
-  <Box style={{
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    position: "absolute",
-    textAlign: "center",
-    width: "60vw",
-    backgroundColor: "#F9D87D",
-    border: "2px solid #000000",
-    borderRadius: "10px",
-    padding: "20px",
-  }}>
-    <Typography variant="h3" >
-     <u>WOW ITS A GIFT</u>
-    </Typography>
-    
-    <Typography variant="body" 
-    style={{fontSize:"20px",
-    }}>
-      You have received a gift!<br/>
-       Would you like to accept it? <br/> {" "} 
-    </Typography>
-    <Button variant="contained" onClick={() =>props.navigate("/messages")}
+      open={props.open}
+      onClose={() => props.setOpen(false)}
+    >
+      <Box style={{
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
+        position: "absolute",
+        textAlign: "center",
+        width: "60vw",
+        backgroundColor: "#F9D87D",
+        border: "2px solid #000000",
+        borderRadius: "10px",
+        padding: "20px",
+      }}>
+        <Typography variant="h3" >
+          <u>WOW ITS A GIFT</u>
+        </Typography>
+
+        <Typography variant="body"
+          style={{
+            fontSize: "20px",
+          }}>
+          You have received a gift!<br />
+          Would you like to accept it? <br /> {" "}
+        </Typography>
+        <Button variant="contained" onClick={() => props.navigate("/messages")}
           style={{
             border: "2px solid #000000",
             borderRadius: "10px",
             background: "#DE52EA",
             fontSize: "clamp(6px, calc(1vw + 0.75rem), 32px)",
-            marginTop:"20px"
+            marginTop: "20px"
           }}> Accept Gift</Button>
-  </Box>
-</Modal>
+      </Box>
+    </Modal>
   );
-  
-  
+
+
 }
 
 export default App;
