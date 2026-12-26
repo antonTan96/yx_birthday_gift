@@ -142,7 +142,7 @@ pub fn save_thought(content: String)  {
     let dt = chrono::Local::now();
     
     let content : Value = serde_json::json!({
-        "id": file_num + 1,
+        "id": file_num + 2,
         "content": content,
         "time": dt.format("%Y-%m-%d %H:%M:%S").to_string()
     });
@@ -180,8 +180,16 @@ pub fn delete_thought(id:usize) -> Result<()> {
     if !file.exists() {
         return Err(Error::AssetNotFound("File does not exist".to_string()));
     } 
+    let name = file.file_name();
+    fs::remove_file(file.clone())?;
+    let mut thoughts = THOUGHTS.lock().unwrap();
+    for i in 0..thoughts.len() {
+        if thoughts[i]["id"] == id {
+            thoughts.remove(i);
+            println!("{:?} deleted", name);    
+        }
+    }
     let mut refresh = REFRESH_FLAG.lock().unwrap();
     *refresh = true;
-    println!("{:?} deleted", file.file_name());
     Ok(())
 }
