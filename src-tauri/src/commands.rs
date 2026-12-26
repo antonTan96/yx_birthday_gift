@@ -186,7 +186,33 @@ pub fn delete_thought(id:usize) -> Result<()> {
     for i in 0..thoughts.len() {
         if thoughts[i]["id"] == id {
             thoughts.remove(i);
-            println!("{:?} deleted", name);    
+            println!("{:?} deleted", name);
+            break;    
+        }
+    }
+    let mut refresh = REFRESH_FLAG.lock().unwrap();
+    *refresh = true;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn edit_thought(id:usize, content:String) ->Result<()> {
+    let thought_directory = PathBuf::from(get_data_file_path("thoughts".to_string()).unwrap());
+    if !thought_directory.exists() {
+        return Err(Error::AssetNotFound("Directory does not exist".to_string()));
+    } 
+    let mut file = thought_directory.clone();
+    file.push(format!("{}.json",id-1));
+    if !file.exists() {
+        return Err(Error::AssetNotFound("File does not exist".to_string()));
+    } 
+    let name = file.file_name();
+    let mut thoughts = THOUGHTS.lock().unwrap();
+    for i in 0..thoughts.len() {
+        if thoughts[i]["id"] == id {
+            thoughts[i]["content"] = serde_json::Value::String(content);
+            fs::write(file, serde_json::to_string_pretty(&thoughts[i]).unwrap()).unwrap();
+            break;
         }
     }
     let mut refresh = REFRESH_FLAG.lock().unwrap();

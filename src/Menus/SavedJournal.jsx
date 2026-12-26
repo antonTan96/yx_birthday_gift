@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { ArrowBackRounded, Message } from "@mui/icons-material";
 import { Button, Box, Modal, Paper, Table, TableCell, TableContainer, TableHead, TableRow, TableBody, TableFooter, TablePagination, Typography } from "@mui/material";
 import { invoke } from "@tauri-apps/api/core";
@@ -99,6 +99,7 @@ function SavedThoughts() {
                     setEditFunction(() => (editedContent) => {
                       thought.content = editedContent
                       console.log(editedContent)
+                      invoke("edit_thought", { id: thought.id, content: editedContent }).then((response) => console.log(response)).catch((error) => console.log(error))
                       setThoughts([...thoughts])
                     })
                   }}>Edit</Button>
@@ -106,7 +107,7 @@ function SavedThoughts() {
                   <Button onClick={() => {
                     setDeleteFunction(() =>
                       () => {
-                        invoke("delete_thought", { id: thought.id })
+                        invoke("delete_thought", { id: thought.id }).then((response) => console.log(response))
                         setThoughts(thoughts.filter((element) => element.id !== thought.id))
                         setTotal(total - 1)
                       }
@@ -194,8 +195,10 @@ function MessageModal(props) {
 }
 
 function EditMessageModal(props) {
+  const textRef = useRef(null)
   const setTextareaRef = useCallback(
     (node) => {
+      textRef.current = node
       if (node && props.open) {
         node.value = props.content ?? "";
         node.focus();
@@ -229,7 +232,7 @@ function EditMessageModal(props) {
           style={{ width: "100%", height: "80%", background: "transparent", resize: "none", boxShadow: "none", outline: "none" }}
         />
         <Button variant="contained" onClick={() => {
-          let newContent = setTextareaRef.current.value.trim()
+          let newContent = textRef.current.value.trim()
           if (newContent != "") {
             props.editFunction(newContent)
           }

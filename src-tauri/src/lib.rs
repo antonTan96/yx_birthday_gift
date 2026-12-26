@@ -19,7 +19,8 @@ pub fn run() {
             commands::get_data_file_path,
             commands::save_thought,
             commands::get_thoughts,
-            commands::delete_thought])
+            commands::delete_thought,
+            commands::edit_thought])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
